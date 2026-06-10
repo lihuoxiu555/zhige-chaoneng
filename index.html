@@ -22,17 +22,107 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: #f4f6f8;
+      background: #eef1f5;
       color: var(--text);
       min-height: 100vh;
-      max-width: 430px;
-      margin: 0 auto;
+      margin: 0;
+    }
+
+    .page-shell {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      min-height: 100vh;
+      padding: 20px 24px;
+    }
+
+    .preview-stage {
+      width: 430px;
+      flex-shrink: 0;
+      height: calc(100vh - 40px);
+      max-height: 900px;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 12px 48px rgba(15, 23, 42, 0.14);
+    }
+
+    .spec-panel {
+      width: 300px;
+      flex-shrink: 0;
+      margin-top: 8px;
+      padding: 18px 18px 16px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.12);
+    }
+    .spec-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 14px;
+    }
+    .spec-panel-title::before {
+      content: "●";
+      font-size: 10px;
+      color: #f59e0b;
+    }
+    .spec-panel-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spec-panel-list li {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #78350f;
+    }
+    .spec-panel-list .num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fde68a;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    @media (max-width: 820px) {
+      .page-shell {
+        flex-direction: column;
+        align-items: center;
+        padding: 12px;
+      }
+      .preview-stage {
+        width: 100%;
+        max-width: 430px;
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .spec-panel {
+        width: 100%;
+        max-width: 430px;
+        margin-top: 0;
+      }
     }
 
     .phone {
       position: relative;
-      height: 100vh;
+      height: 100%;
       display: flex;
       flex-direction: column;
       background: #fff;
@@ -164,6 +254,19 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
       padding-top: 4px;
     }
+    .panel-battery-icon .collapsed-bt {
+      position: absolute;
+      right: 3px;
+      bottom: 6px;
+      width: 14px;
+      height: 14px;
+      padding: 1px;
+      color: var(--blue);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+    .panel-battery-icon .collapsed-bt[hidden] { display: none; }
     .battery-panel.is-collapsed .panel-battery-icon { display: flex; }
 
     /* 展开态内容 */
@@ -191,6 +294,8 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      align-self: flex-end;
+      margin-top: 10px;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -259,6 +364,7 @@
       place-items: center;
       flex-shrink: 0;
       align-self: center;
+      position: relative;
     }
     .gauge-inner {
       width: 80px;
@@ -271,7 +377,21 @@
       justify-content: center;
       gap: 1px;
     }
-    .gauge-bolt { font-size: 14px; color: var(--green); }
+    .gauge-bolt { font-size: 14px; color: var(--green); line-height: 1; }
+    .gauge-bt {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      padding: 2px;
+      color: var(--blue);
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      z-index: 1;
+    }
+    .gauge-bt[hidden] { display: none; }
     .gauge-value {
       font-size: 30px;
       font-weight: 800;
@@ -304,17 +424,18 @@
     .action-row {
       display: flex;
       align-items: stretch;
-      gap: 8px;
+      justify-content: center;
+      padding-left: 16px;
       margin-top: 4px;
     }
     .btn-action {
-      flex: 1;
+      flex: 0 1 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
       min-height: 36px;
-      padding: 8px 10px;
+      padding: 8px 18px;
       font-size: 13px;
       font-weight: 600;
       border-radius: 8px;
@@ -322,11 +443,6 @@
       cursor: pointer;
       white-space: nowrap;
       -webkit-tap-highlight-color: transparent;
-    }
-    .btn-my-battery {
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--text);
-      border: 1px solid rgba(22, 119, 255, 0.18);
     }
     .btn-renew {
       background: var(--blue);
@@ -478,6 +594,8 @@
   </style>
 </head>
 <body>
+  <div class="page-shell">
+    <div class="preview-stage">
   <div class="phone">
     <div class="status-bar">
       <span>10:02</span>
@@ -497,7 +615,12 @@
 
       <div class="battery-dock">
         <div class="battery-panel" id="batteryPanel" role="region" aria-label="电池信息">
-          <div class="panel-battery-icon" id="batteryIcon">85%</div>
+          <div class="panel-battery-icon" id="batteryIcon">
+            <span id="collapsedSoc">85%</span>
+            <svg class="collapsed-bt" id="collapsedBt" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path fill="currentColor" d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
+            </svg>
+          </div>
 
           <div class="panel-expanded" id="panelExpanded">
             <div class="battery-detail">
@@ -515,6 +638,9 @@
                     <span class="gauge-bolt">⚡</span>
                     <span class="gauge-value" id="gaugeValue">85%</span>
                   </div>
+                  <svg class="gauge-bt" id="gaugeBt" viewBox="0 0 24 24" aria-label="蓝牙电量" title="蓝牙获取">
+                    <path fill="currentColor" d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
+                  </svg>
                 </div>
                 <div class="detail-primary">
                   <div class="detail-primary-head">
@@ -522,9 +648,6 @@
                     <button class="btn-collapse" id="btnCollapse" type="button" title="收起到右侧" aria-label="收起到电池图标">›</button>
                   </div>
                   <div class="action-row">
-                    <button class="btn-action btn-my-battery" type="button" onclick="event.stopPropagation(); alert('跳转我的电池')">
-                      我的电池
-                    </button>
                     <button class="btn-action btn-renew" type="button" onclick="event.stopPropagation(); alert('跳转套餐续费页')">
                       套餐续费<span class="arrow"> ›</span>
                     </button>
@@ -568,11 +691,38 @@
       </div>
     </nav>
   </div>
+    </div>
+
+    <aside class="spec-panel" aria-label="交互说明">
+      <div class="spec-panel-title">高亮说明</div>
+      <ol class="spec-panel-list">
+        <li>
+          <span class="num">1</span>
+          <span>卡片默认展开，可手动收起。重新进入页面时展开；</span>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <span>两块电池时，展示电池切换的入口；</span>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <span>若用户未持有电池，则不展示卡片，同时点击电池图标不作回应；</span>
+        </li>
+        <li>
+          <span class="num">4</span>
+          <span>若电池电量是通过蓝牙获取的，则电量图标旁边增加一个蓝牙的标识；</span>
+        </li>
+      </ol>
+    </aside>
+  </div>
 
   <script>
     const panel = document.getElementById("batteryPanel");
     const btnCollapse = document.getElementById("btnCollapse");
     const batteryIcon = document.getElementById("batteryIcon");
+    const collapsedSoc = document.getElementById("collapsedSoc");
+    const collapsedBt = document.getElementById("collapsedBt");
+    const gaugeBt = document.getElementById("gaugeBt");
     const gaugeRing = document.getElementById("gaugeRing");
     const gaugeValue = document.getElementById("gaugeValue");
     const updateTime = document.getElementById("updateTime");
@@ -592,6 +742,7 @@
         board: "144100156",
         days: 20,
         expire: "2026-06-23",
+        viaBluetooth: true,
       },
       {
         soc: 62,
@@ -601,6 +752,7 @@
         board: "144100189",
         days: 8,
         expire: "2026-06-16",
+        viaBluetooth: false,
       },
     ];
 
@@ -615,7 +767,9 @@
       const data = batteries[index];
       gaugeRing.style.background = `conic-gradient(var(--green) 0deg ${data.soc * 3.6}deg, #e5e7eb ${data.soc * 3.6}deg 360deg)`;
       gaugeValue.textContent = `${data.soc}%`;
-      batteryIcon.textContent = `${data.soc}%`;
+      collapsedSoc.textContent = `${data.soc}%`;
+      gaugeBt.hidden = !data.viaBluetooth;
+      collapsedBt.hidden = !data.viaBluetooth;
       updateTime.innerHTML = `更新时间<br />${data.updateTime}`;
       batteryLocation.textContent = `电池位置：${data.location}`;
       batteryCode.textContent = `电池编码：${data.code}`;
