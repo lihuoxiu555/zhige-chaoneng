@@ -201,6 +201,48 @@
       padding: 4px 12px 10px;
     }
 
+    /* 双电池切换 */
+    .battery-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .battery-switch-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid rgba(22, 119, 255, 0.18);
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--muted);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .battery-switch-btn.is-active {
+      background: #fff;
+      color: var(--blue);
+      border-color: rgba(22, 119, 255, 0.35);
+      box-shadow: 0 2px 8px rgba(22, 119, 255, 0.12);
+    }
+    .battery-switch-btn .switch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+    }
+    .battery-switch-btn.is-active .switch-dot {
+      opacity: 1;
+      background: var(--green);
+    }
+
     /* 主信息区：电量 + 时间/套餐/续费 */
     .detail-main {
       display: flex;
@@ -288,11 +330,19 @@
     }
     .btn-action .arrow { font-size: 12px; opacity: 0.85; }
 
-    /* 底部编号：辅助信息，数字不强调 */
-    .meta-foot {
+    /* 底部：左侧编号 + 右下角套餐信息 */
+    .detail-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px dashed rgba(22, 119, 255, 0.12);
+    }
+    .meta-foot {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -304,6 +354,33 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .meta-line-location {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .package-meta {
+      flex-shrink: 0;
+      text-align: right;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .package-days {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .package-days .days-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--orange);
+    }
+    .package-expire {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .map-area {
@@ -419,17 +496,25 @@
 
           <div class="panel-expanded" id="panelExpanded">
             <div class="battery-detail">
+              <div class="battery-switch" role="tablist" aria-label="切换电池">
+                <button class="battery-switch-btn is-active" type="button" role="tab" aria-selected="true" data-battery="0" onclick="event.stopPropagation(); switchBattery(0)">
+                  <span class="switch-dot"></span>电池 1
+                </button>
+                <button class="battery-switch-btn" type="button" role="tab" aria-selected="false" data-battery="1" onclick="event.stopPropagation(); switchBattery(1)">
+                  <span class="switch-dot"></span>电池 2
+                </button>
+              </div>
               <div class="detail-main">
-                <div class="gauge-ring">
+                <div class="gauge-ring" id="gaugeRing">
                   <div class="gauge-inner">
                     <span class="gauge-bolt">⚡</span>
                     <span class="gauge-label">电池电量</span>
-                    <span class="gauge-value">85%</span>
+                    <span class="gauge-value" id="gaugeValue">85%</span>
                   </div>
                 </div>
                 <div class="detail-primary">
                   <div class="detail-primary-head">
-                    <div class="update-time">更新时间<br />2026-06-08 10:01</div>
+                    <div class="update-time" id="updateTime">更新时间<br />2026-06-08 10:01</div>
                     <button class="btn-collapse" id="btnCollapse" type="button" title="收起到右侧" aria-label="收起到电池图标">›</button>
                   </div>
                   <div class="action-row">
@@ -442,9 +527,16 @@
                   </div>
                 </div>
               </div>
-              <div class="meta-foot">
-                <div class="meta-line">电池编码：171056512402990</div>
-                <div class="meta-line">通讯板编号：144100156</div>
+              <div class="detail-bottom">
+                <div class="meta-foot">
+                  <div class="meta-line meta-line-location" id="batteryLocation">电池位置：浙江省杭州市萧山区xxx街道45号</div>
+                  <div class="meta-line" id="batteryCode">电池编码：171056512402990</div>
+                  <div class="meta-line" id="boardCode">通讯板编号：144100156</div>
+                </div>
+                <div class="package-meta">
+                  <div class="package-days">剩余天数：<span class="days-num" id="daysNum">20</span></div>
+                  <div class="package-expire" id="expireDate">到期时间：2026-06-23</div>
+                </div>
               </div>
             </div>
           </div>
@@ -476,8 +568,61 @@
   <script>
     const panel = document.getElementById("batteryPanel");
     const btnCollapse = document.getElementById("btnCollapse");
+    const batteryIcon = document.getElementById("batteryIcon");
+    const gaugeRing = document.getElementById("gaugeRing");
+    const gaugeValue = document.getElementById("gaugeValue");
+    const updateTime = document.getElementById("updateTime");
+    const batteryLocation = document.getElementById("batteryLocation");
+    const batteryCode = document.getElementById("batteryCode");
+    const boardCode = document.getElementById("boardCode");
+    const daysNum = document.getElementById("daysNum");
+    const expireDate = document.getElementById("expireDate");
+    const switchBtns = document.querySelectorAll(".battery-switch-btn");
+
+    const batteries = [
+      {
+        soc: 85,
+        updateTime: "2026-06-08 10:01",
+        location: "浙江省杭州市萧山区xxx街道45号",
+        code: "171056512402990",
+        board: "144100156",
+        days: 20,
+        expire: "2026-06-23",
+      },
+      {
+        soc: 62,
+        updateTime: "2026-06-08 09:48",
+        location: "浙江省杭州市萧山区湘湖路88号",
+        code: "171056512403015",
+        board: "144100189",
+        days: 8,
+        expire: "2026-06-16",
+      },
+    ];
+
+    let activeBattery = 0;
+
     function setExpanded(expanded) {
       panel.classList.toggle("is-collapsed", !expanded);
+    }
+
+    function switchBattery(index) {
+      activeBattery = index;
+      const data = batteries[index];
+      gaugeRing.style.background = `conic-gradient(var(--green) 0deg ${data.soc * 3.6}deg, #e5e7eb ${data.soc * 3.6}deg 360deg)`;
+      gaugeValue.textContent = `${data.soc}%`;
+      batteryIcon.textContent = `${data.soc}%`;
+      updateTime.innerHTML = `更新时间<br />${data.updateTime}`;
+      batteryLocation.textContent = `电池位置：${data.location}`;
+      batteryCode.textContent = `电池编码：${data.code}`;
+      boardCode.textContent = `通讯板编号：${data.board}`;
+      daysNum.textContent = data.days;
+      expireDate.textContent = `到期时间：${data.expire}`;
+      switchBtns.forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
     }
 
     btnCollapse.addEventListener("click", (e) => {
@@ -492,6 +637,7 @@
     });
 
     setExpanded(true);
+    switchBattery(0);
   </script>
 </body>
 </html>
