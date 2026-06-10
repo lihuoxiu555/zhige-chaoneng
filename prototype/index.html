@@ -269,11 +269,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
     }
     .gauge-bolt { font-size: 14px; color: var(--green); }
-    .gauge-label { font-size: 11px; color: var(--muted); }
-    .gauge-value { font-size: 30px; font-weight: 800; color: var(--green); line-height: 1; }
+    .gauge-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+      margin-top: -4px;
+    }
 
     .detail-primary {
       flex: 1;
@@ -508,7 +513,6 @@
                 <div class="gauge-ring" id="gaugeRing">
                   <div class="gauge-inner">
                     <span class="gauge-bolt">⚡</span>
-                    <span class="gauge-label">电池电量</span>
                     <span class="gauge-value" id="gaugeValue">85%</span>
                   </div>
                 </div>
